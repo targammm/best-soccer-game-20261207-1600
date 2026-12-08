@@ -49,7 +49,15 @@ export function aiStep(p, world, dt, rng) {
   const phase = teamHasBall ? 'attack' : 'defend';
 
   if (p.role === 'GK') {
-    // Stay on the line, shuffle with the ball, rush only a close shot.
+    // With the ball, distribute at once — a keeper who holds it stalls
+    // the whole match. Otherwise stay on the line, shuffle with the
+    // ball, and rush only a close shot.
+    if (hasBall) {
+      const mates = world.players.filter((q) => q.team === p.team && q.role !== 'GK');
+      const target = nearestTeammateAhead(p, mates, oppGoalX);
+      if (target) return { type: 'pass', to: target };
+      return { type: 'dribble' };
+    }
     const targetX = myGoalX + (p.team === 'home' ? 26 : -26);
     const targetY = PITCH.y + PITCH.h / 2 + (ball.y - (PITCH.y + PITCH.h / 2)) * 0.28;
     const close = Math.abs(ball.x - myGoalX) < 220 && Math.hypot(ball.vx, ball.vy) > 250;
