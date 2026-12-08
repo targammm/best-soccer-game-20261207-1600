@@ -72,7 +72,10 @@ function frame(now) {
     }
   } else {
     fullTimeAt = 0;
-    if (!input.isPaused()) {
+    // A staged screenshot freezes the moment __shotReady flips, so the
+    // frame the maker captures is the staged one, not a later one.
+    const frozen = shots.staged && window.__shotReady;
+    if (!frozen && !input.isPaused()) {
       acc += dt;
       let guard = 0;
       while (acc >= STEP && guard < 5) {
@@ -91,7 +94,9 @@ function frame(now) {
   render(ctx, world, crowd, time);
   drawPossession(ctx, world);
   drawScoreboard(ctx, world);
-  drawBanner(ctx, world);
+  // Half-time and full-time have their own screens; the banner would
+  // print the same words twice over them.
+  if (world.phase !== 'halftime' && world.phase !== 'fulltime') drawBanner(ctx, world);
   drawTicker(ctx, commentary.text(world));
   if (world.phase === 'play') drawHelp(ctx);
   if (world.phase === 'title') drawTitle(ctx, world);

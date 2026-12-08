@@ -19,20 +19,21 @@ export const MATCH = {
   halfTimeSeconds: 6,
 };
 
+// Speeds are pixels per second (the loop steps at a fixed 1/60 s).
 export const BALL = {
   radius: 8,
   friction: 0.985,
-  maxSpeed: 15.5,
-  passSpeed: 9.5,
-  shotSpeed: 14.5,
-  stop: 0.12,
+  maxSpeed: 900,
+  passSpeed: 520,
+  shotSpeed: 850,
+  stop: 8,
 };
 
 export const PLAYER = {
   radius: 13,
-  walk: 2.6,
-  sprint: 4.1,
-  accel: 0.55,
+  walk: 150,
+  sprint: 265,
+  accel: 900,
   friction: 0.86,
   control: 26,
   tackle: 24,

@@ -52,7 +52,7 @@ export function aiStep(p, world, dt, rng) {
     // Stay on the line, shuffle with the ball, rush only a close shot.
     const targetX = myGoalX + (p.team === 'home' ? 26 : -26);
     const targetY = PITCH.y + PITCH.h / 2 + (ball.y - (PITCH.y + PITCH.h / 2)) * 0.28;
-    const close = Math.abs(ball.x - myGoalX) < 220 && Math.hypot(ball.vx, ball.vy) > 4;
+    const close = Math.abs(ball.x - myGoalX) < 220 && Math.hypot(ball.vx, ball.vy) > 250;
     if (close && world.owner && world.owner.team !== p.team) {
       chase(p, ball.x, ball.y, true, dt);
     } else {
@@ -62,6 +62,15 @@ export function aiStep(p, world, dt, rng) {
   }
 
   if (hasBall) {
+    // One decision per beat, not one per tick: without a cooldown the
+    // carrier passes every frame and the pass count explodes.
+    p.cool = (p.cool || 0) - dt;
+    if (p.cool > 0) {
+      const dir = Math.sign(oppGoalX - p.x);
+      chase(p, p.x + dir * 160, p.y, p.stamina > 40, dt);
+      return { type: 'dribble' };
+    }
+    p.cool = 0.55 + rng.next() * 0.65;
     const distGoal = Math.hypot(oppGoalX - p.x, oppGoalY - p.y);
     const mates = world.players.filter((q) => q.team === p.team);
     // Shoot when close and roughly central; stronger when fresh.

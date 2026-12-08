@@ -15,7 +15,7 @@ function roundRect(ctx, x, y, w, h, r) {
 }
 
 export function drawScoreboard(ctx, world) {
-  const w = 560;
+  const w = 640;
   const h = 64;
   const x = (VIEW.w - w) / 2;
   const y = 18;
@@ -27,38 +27,37 @@ export function drawScoreboard(ctx, world) {
   roundRect(ctx, x, y, w, h, 12);
   ctx.stroke();
   ctx.textBaseline = 'middle';
-  // Home side.
+  // Home side: kit chip + short name + score.
   ctx.fillStyle = TEAMS.home.kit;
-  ctx.fillRect(x + 10, y + 10, 26, 44);
+  ctx.fillRect(x + 12, y + 10, 26, 44);
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 24px system-ui, sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText(TEAMS.home.short, x + 44, y + h / 2 + 1);
+  ctx.fillText(TEAMS.home.short, x + 46, y + h / 2 + 1);
   ctx.font = 'bold 34px system-ui, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(String(world.score.home), x + 168, y + h / 2 + 1);
-  ctx.fillText('–', x + 205, y + h / 2);
-  ctx.fillText(String(world.score.away), x + 242, y + h / 2 + 1);
-  // Away side.
-  ctx.textAlign = 'right';
-  ctx.fillStyle = TEAMS.away.kit;
-  ctx.fillRect(x + w - 36, y + 10, 26, 44);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 24px system-ui, sans-serif';
-  ctx.fillText(TEAMS.away.short, x + w - 44, y + h / 2 + 1);
-  // Clock + half, right of the score.
-  ctx.textAlign = 'center';
+  ctx.fillText(String(world.score.home), x + 172, y + h / 2 + 1);
+  ctx.fillText('–', x + 208, y + h / 2);
+  ctx.fillText(String(world.score.away), x + 244, y + h / 2 + 1);
+  // Clock + half, centre of the board.
   ctx.font = 'bold 26px system-ui, monospace';
   ctx.fillStyle = '#ffd23e';
-  ctx.fillText(world.clockText(), x + 330, y + 22);
+  ctx.fillText(world.clockText(), x + 340, y + 22);
   ctx.font = 'bold 13px system-ui, sans-serif';
   ctx.fillStyle = '#ffffff';
   const half = world.phase === 'fulltime' ? 'FULL TIME' : world.half === 1 ? '1ST HALF' : '2ND HALF';
-  ctx.fillText(half, x + 330, y + 48);
-  // Shots + passes mini-stats.
-  ctx.font = '12px system-ui, sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.75)';
-  ctx.fillText(`Shots ${world.shots.home}–${world.shots.away}   Passes ${world.passes.home}–${world.passes.away}`, x + 455, y + h / 2 + 1);
+  ctx.fillText(half, x + 340, y + 48);
+  // Away side: score + short name + kit chip.
+  ctx.textAlign = 'right';
+  ctx.font = 'bold 24px system-ui, sans-serif';
+  ctx.fillText(TEAMS.away.short, x + w - 46, y + h / 2 + 1);
+  ctx.fillStyle = TEAMS.away.kit;
+  ctx.fillRect(x + w - 38, y + 10, 26, 44);
+  // Shots + passes sit under the board, clear of every other element.
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 12px system-ui, sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.fillText(`Shots ${world.shots.home}–${world.shots.away}    Passes ${world.passes.home}–${world.passes.away}`, VIEW.w / 2, y + h + 12);
 }
 
 export function drawBanner(ctx, world) {
@@ -93,11 +92,17 @@ export function drawTicker(ctx, text) {
 }
 
 export function drawHelp(ctx) {
-  ctx.fillStyle = 'rgba(255,255,255,0.8)';
+  // A dark pill over the bottom stand keeps the keys readable.
+  const text = 'WASD / Arrows move · Shift sprint · X pass · Space shoot · Click: pass / shoot · C switch player · M mute';
   ctx.font = '13px system-ui, sans-serif';
+  const tw = ctx.measureText(text).width;
+  ctx.fillStyle = 'rgba(8,10,14,0.75)';
+  roundRect(ctx, VIEW.w / 2 - tw / 2 - 14, VIEW.h - 88, tw + 28, 24, 12);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('WASD / Arrows move · Shift sprint · X pass · Space shoot · Click: pass / shoot · C switch player · M mute', VIEW.w / 2, VIEW.h - 100);
+  ctx.fillText(text, VIEW.w / 2, VIEW.h - 76);
 }
 
 function overlay(ctx, title, lines, accent) {
@@ -160,6 +165,6 @@ export function drawFullTime(ctx, world) {
     winner,
     `Shots ${world.shots.home}–${world.shots.away}   Passes ${world.passes.home}–${world.passes.away}`,
     '',
-    'Press R to play again',
+    'Press any key to play again',
   ]);
 }

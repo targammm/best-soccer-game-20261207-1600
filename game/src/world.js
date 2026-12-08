@@ -45,6 +45,7 @@ export function createWorld(rng, audio, onEvent) {
           vx: 0,
           vy: 0,
           stamina: 100,
+          cool: 0,
           kit: f.role === 'GK' ? team.gkKit : team.kit,
           trim: team.trim,
         });
@@ -127,7 +128,7 @@ export function createWorld(rng, audio, onEvent) {
     world.ball.vx = (dx / d) * speed;
     world.ball.vy = (dy / d) * speed;
     // A shot rises: height peaks mid-flight, shadow stays on the turf.
-    world.ball.vz = 2.2 + power * 2.4;
+    world.ball.vz = 130 + power * 150;
     world.owner = null;
     world.lastTouch = from;
     from.stamina = Math.max(0, from.stamina - PLAYER.staminaShotCost);
@@ -245,10 +246,13 @@ export function createWorld(rng, audio, onEvent) {
           }
         }
       } else {
-        // The carrier drags the ball with them.
+        // The carrier drags the ball with them, a step ahead.
         const c = world.owner;
-        world.ball.x = c.x + c.vx * 0.4;
-        world.ball.y = c.y + c.vy * 0.4;
+        const sp = Math.hypot(c.vx, c.vy);
+        const ox = sp > 1 ? (c.vx / sp) * 18 : 14;
+        const oy = sp > 1 ? (c.vy / sp) * 18 : 0;
+        world.ball.x = c.x + ox;
+        world.ball.y = c.y + oy;
         world.ball.vx = c.vx;
         world.ball.vy = c.vy;
       }
@@ -270,7 +274,6 @@ export function createWorld(rng, audio, onEvent) {
         const sprint = input.isDown('sprint');
         if (d.x !== 0 || d.y !== 0) {
           chase(human, human.x + d.x * 120, human.y + d.y * 120, sprint, dt);
-          if (world.owner === human) world.ball.x = human.x + human.vx * 0.4;
         }
         if (input.wasPressed('switch')) {
           const mates = world.players.filter((q) => q.team === human.team && q !== human);

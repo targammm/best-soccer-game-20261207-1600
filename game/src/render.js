@@ -179,14 +179,17 @@ function drawBall(ctx, ball) {
   ctx.fill();
   const by = ball.y - ball.z;
   const r = 8 + Math.min(3, ball.z * 0.09);
-  // Speed streak when the ball is travelling fast.
+  // Speed streak when the ball is travelling fast: a short tail along
+  // its direction, never longer than 30 px.
   const speed = Math.hypot(ball.vx, ball.vy);
-  if (speed > 8) {
+  if (speed > 250) {
+    const nx = ball.vx / speed;
+    const ny = ball.vy / speed;
     ctx.strokeStyle = 'rgba(255,255,255,0.55)';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(ball.x - ball.vx * 1.6, by - ball.vy * 1.6);
-    ctx.lineTo(ball.x - ball.vx * 0.4, by - ball.vy * 0.4);
+    ctx.moveTo(ball.x - nx * 30, by - ny * 30);
+    ctx.lineTo(ball.x - nx * 10, by - ny * 10);
     ctx.stroke();
   }
   ctx.fillStyle = '#ffffff';

@@ -10,32 +10,33 @@ export function clampToPitch(p, r) {
 export function stepPlayer(p, dt) {
   p.x += p.vx * dt;
   p.y += p.vy * dt;
-  p.vx *= PLAYER.friction;
-  p.vy *= PLAYER.friction;
-  if (Math.hypot(p.vx, p.vy) < 0.05) {
+  if (Math.hypot(p.vx, p.vy) < 2) {
     p.vx = 0;
     p.vy = 0;
   }
   clampToPitch(p, PLAYER.radius);
 }
 
-// Drive a player toward a target point. Sprint costs stamina; a tired
-// player tops out at walk speed. Returns true while sprinting.
+// Drive a player toward a target point. Velocity eases toward the
+// target speed (px/s), so movement accelerates smoothly instead of
+// snapping. Sprint costs stamina; a tired player tops out at walk
+// speed. Returns true while sprinting.
 export function chase(p, tx, ty, sprint, dt) {
   const dx = tx - p.x;
   const dy = ty - p.y;
   const d = Math.hypot(dx, dy);
-  if (d < 4) return false;
+  if (d < 4) {
+    // Arrived: bleed speed off instead of orbiting the spot.
+    p.vx *= 0.8;
+    p.vy *= 0.8;
+    return false;
+  }
   const tired = p.stamina < 25;
   const speed = sprint && !tired ? PLAYER.sprint : PLAYER.walk;
   const want = sprint && !tired;
-  p.vx += (dx / d) * PLAYER.accel * dt * 10 * (speed / PLAYER.sprint);
-  p.vy += (dy / d) * PLAYER.accel * dt * 10 * (speed / PLAYER.sprint);
-  const v = Math.hypot(p.vx, p.vy);
-  if (v > speed) {
-    p.vx = (p.vx / v) * speed;
-    p.vy = (p.vy / v) * speed;
-  }
+  const k = Math.min(1, 10 * dt);
+  p.vx += ((dx / d) * speed - p.vx) * k;
+  p.vy += ((dy / d) * speed - p.vy) * k;
   if (want) p.stamina = Math.max(0, p.stamina - PLAYER.staminaDrain * dt);
   return want;
 }
@@ -52,13 +53,13 @@ export function stepBall(ball, dt) {
   // Height (z) is only for shots: it rises, then falls back to the turf.
   if (ball.z > 0 || ball.vz !== 0) {
     ball.z += ball.vz * dt;
-    ball.vz -= 0.55 * dt;
+    ball.vz -= 550 * dt;
     if (ball.z <= 0) {
       ball.z = 0;
       ball.vz = 0;
     }
   }
-  ball.spin += Math.hypot(ball.vx, ball.vy) * dt * 0.06;
+  ball.spin += Math.hypot(ball.vx, ball.vy) * dt * 0.004;
 }
 
 // Returns 'home' | 'away' when the ball fully crosses a goal line

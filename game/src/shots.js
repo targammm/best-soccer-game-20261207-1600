@@ -27,6 +27,8 @@ function find(world, team, role) {
 function stageClimax(world) {
   const preset = SHOT_PRESETS[1];
   world.score = { home: preset.score[0], away: preset.score[1] };
+  world.shots = { home: 8, away: 5 };
+  world.passes = { home: 96, away: 88 };
   setClock(world, preset.minute);
   world.phase = 'play';
   world.excitement = 0.85;
@@ -35,8 +37,8 @@ function stageClimax(world) {
   const defender = find(world, 'away', 'DF');
   shooter.x = 880;
   shooter.y = 340;
-  shooter.vx = 6;
-  shooter.vy = 1;
+  shooter.vx = 90;
+  shooter.vy = 15;
   shooter.stamina = 62;
   // The shot is already travelling: rising ball, on target, keeper
   // diving across but beaten to the far corner.
@@ -44,16 +46,16 @@ function stageClimax(world) {
   ball.x = 920;
   ball.y = 344;
   ball.z = 16;
-  ball.vz = 2.6;
-  ball.vx = 14;
-  ball.vy = 1.2;
+  ball.vz = 170;
+  ball.vx = 820;
+  ball.vy = 70;
   ball.spin = 2;
   world.owner = null;
   world.lastTouch = shooter;
   keeper.x = 1152;
   keeper.y = 296;
-  keeper.vx = -3;
-  keeper.vy = 4;
+  keeper.vx = -60;
+  keeper.vy = 80;
   defender.x = 1080;
   defender.y = 420;
   const mate = find(world, 'home', 'MF');
@@ -68,6 +70,8 @@ function stageClimax(world) {
 function stageBuildup(world) {
   const preset = SHOT_PRESETS[2];
   world.score = { home: preset.score[0], away: preset.score[1] };
+  world.shots = { home: 2, away: 1 };
+  world.passes = { home: 34, away: 29 };
   setClock(world, preset.minute);
   world.phase = 'play';
   world.excitement = 0.45;
@@ -105,6 +109,8 @@ function stageKickoff(world) {
 function stageFullTime(world) {
   const preset = SHOT_PRESETS[4];
   world.score = { home: preset.score[0], away: preset.score[1] };
+  world.shots = { home: 11, away: 8 };
+  world.passes = { home: 142, away: 128 };
   setClock(world, preset.minute);
   world.phase = 'fulltime';
   world.phaseT = 0;
@@ -123,8 +129,9 @@ export function setupShots(world) {
     stage(world);
     staged = true;
     // Climax: catch the ball a dozen frames in, still rising, just
-    // short of the line. The rest: let the autopilot shape play.
-    readyAt = params.shot === 1 ? 12 : 50;
+    // short of the line. Kick-off waits out its banner first. The
+    // rest: let the autopilot shape play for a beat.
+    readyAt = params.shot === 1 ? 12 : params.shot === 3 ? 115 : 50;
     window.__shotReady = false;
   } else {
     window.__shotReady = false;
