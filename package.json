@@ -1,0 +1,1 @@
+{"name":"pocket-strikers","private":true,"scripts":{"hand-in":"node main.ts","start":"node serve.ts"},"type":"module"}
