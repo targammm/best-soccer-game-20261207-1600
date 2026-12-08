@@ -131,12 +131,17 @@ export function bestPassTarget(carrier, mates, goalX) {
 }
 
 // Tackle: a defender inside the tackle ring steals the ball. The
-// carrier keeps it when the tackle is mistimed (fresh legs win).
-export function tryTackle(defender, world, rng) {
+// carrier keeps it when the tackle is mistimed (fresh legs win). One
+// attempt per defender per beat — without a cooldown a tackle lands
+// within two ticks and possession flips constantly.
+export function tryTackle(defender, world, rng, dt) {
+  defender.tackleCool = Math.max(0, (defender.tackleCool || 0) - dt);
+  if (defender.tackleCool > 0) return false;
   const ball = world.ball;
   if (!world.owner || world.owner.team === defender.team) return false;
   const d = Math.hypot(defender.x - ball.x, defender.y - ball.y);
   if (d > PLAYER.tackle + 6) return false;
+  defender.tackleCool = 0.9;
   const carrier = world.owner;
   const freshEdge = (defender.stamina - carrier.stamina) / 100;
   if (rng.chance(0.55 + freshEdge * 0.5)) {

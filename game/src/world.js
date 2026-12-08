@@ -46,6 +46,7 @@ export function createWorld(rng, audio, onEvent) {
           vy: 0,
           stamina: 100,
           cool: 0,
+          tackleCool: 0,
           kit: f.role === 'GK' ? team.gkKit : team.kit,
           trim: team.trim,
         });
@@ -323,7 +324,7 @@ export function createWorld(rng, audio, onEvent) {
       // Defenders tackle; everyone regenerates stamina off the ball.
       for (const p of world.players) {
         if (p.team !== (world.owner && world.owner.team)) {
-          if (tryTackle(p, world, world.rng)) {
+          if (tryTackle(p, world, world.rng, dt)) {
             onEvent({ type: 'tackle', by: p });
             if (p.team === 'home' && autopilot) world.controlled = p;
           }
